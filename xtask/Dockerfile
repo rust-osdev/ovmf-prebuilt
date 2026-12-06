@@ -11,12 +11,17 @@ RUN apt-get update && apt-get install -y \
     python3-dev \
     python3-venv \
     rustup \
+    unzip \
     uuid-dev \
     wget \
     xz-utils
 
 RUN rustup install 1.96
-RUN cargo install --locked cargo-make@0.37.24
+# edk2-pytool-extensions checks for cargo-make. Use the prebuilt release
+# binary, since compiling it takes about two minutes.
+RUN wget -q https://github.com/sagiegurari/cargo-make/releases/download/0.37.24/cargo-make-v0.37.24-x86_64-unknown-linux-gnu.zip
+RUN echo "92a663fe3eeae741c17788202937f2e2f3f7effa2669f733f4d6a1659954288b  cargo-make-v0.37.24-x86_64-unknown-linux-gnu.zip" | sha256sum --check
+RUN unzip -j cargo-make-v0.37.24-x86_64-unknown-linux-gnu.zip '*/cargo-make' -d /usr/local/bin
 
 # Use the 2023.09.13 nightly GCC 5 toolchain for RISCV64.
 RUN wget -q -O gcc-riscv.tar.xz https://github.com/riscv-collab/riscv-gnu-toolchain/releases/download/2025.09.28/riscv64-elf-ubuntu-22.04-gcc-nightly-2025.09.28-nightly.tar.xz
