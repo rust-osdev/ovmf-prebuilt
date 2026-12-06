@@ -62,9 +62,19 @@ impl Source {
         sha256: "8ae4d2d73161cc2335f5675d3b8b6edfa0642301679764a246940488ea3ce20d",
     };
 
+    pub const EDK2_STABLE202608_R1: Self = Self {
+        tag: "edk2-stable202608-r1",
+        sha256: "596aca6b189199f0f567d3f4b09b7209c6e3016e6a36667ecf5b1db1b3c0aa8f",
+    };
+
+    pub const EDK2_STABLE202611_R1: Self = Self {
+        tag: "edk2-stable202611-r1",
+        sha256: "b8d88df5e1e8c485b133e704bb8c2bf73b054fb721de6832e8f926319a923554",
+    };
+
     /// Latest release tag.
     ///
     /// Note that this is not necessarily the latest prebuilt available
     /// from the git repo.
-    pub const LATEST: Self = Self::EDK2_STABLE202605_R1;
+    pub const LATEST: Self = Self::EDK2_STABLE202611_R1;
 }
