@@ -48,7 +48,11 @@ RUN ln -s /edk2-platforms/Silicon /edk2/Silicon && \
 
 # Set up deps.
 RUN python3 -m venv venv
-RUN . venv/bin/activate && pip install -r pip-requirements.txt --upgrade
+# pylibfdt (required up to edk2-stable202608) is built from source and
+# fails with SWIG >= 4.5, which removed the Python 2 C API macros it uses.
+# PIP_CONSTRAINT also applies to pip's isolated build environments.
+RUN echo 'swig<4.5' > /pip-constraints.txt
+RUN . venv/bin/activate && PIP_CONSTRAINT=/pip-constraints.txt pip install -r pip-requirements.txt --upgrade
 ENV toolchain=GCC
 RUN . venv/bin/activate && python BaseTools/Edk2ToolsBuild.py -t "${toolchain}"
 
