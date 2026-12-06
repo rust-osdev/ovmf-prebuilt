@@ -28,16 +28,18 @@ RUN unzip -j cargo-make-v0.37.24-x86_64-unknown-linux-gnu.zip '*/cargo-make' -d 
 # Use git rather than a release tarball, since the tarball is missing
 # submodules.
 ARG git_tag
-RUN git clone --branch "${git_tag}" https://github.com/tianocore/edk2.git
+RUN git clone --depth 1 --branch "${git_tag}" https://github.com/tianocore/edk2.git
 WORKDIR /edk2
-RUN git submodule update --init
+RUN git submodule update --init --depth 1 --jobs 8
 
 # Clone edk2-platforms for IntelSiliconPkg
 # Note: edk2-platforms has no stable tags, using commit from edk2-stable202511 release timeframe (2025-11-21)
 # Pinned to commit: 1e64c1109ae2ac0185351e8d0c19732970d4fecf (latest before 2025-11-22)
-RUN git clone https://github.com/tianocore/edk2-platforms.git /edk2-platforms && \
+RUN git init /edk2-platforms && \
     cd /edk2-platforms && \
-    git checkout 1e64c1109ae2ac0185351e8d0c19732970d4fecf
+    git fetch --depth 1 https://github.com/tianocore/edk2-platforms.git \
+        1e64c1109ae2ac0185351e8d0c19732970d4fecf && \
+    git checkout FETCH_HEAD
 
 RUN ln -s /edk2-platforms/Silicon /edk2/Silicon && \
     ln -s /edk2-platforms/Silicon/Intel/IntelSiliconPkg /edk2/IntelSiliconPkg
