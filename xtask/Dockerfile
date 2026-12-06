@@ -56,12 +56,16 @@ RUN . venv/bin/activate && PIP_CONSTRAINT=/pip-constraints.txt pip install -r pi
 ENV toolchain=GCC
 RUN . venv/bin/activate && python BaseTools/Edk2ToolsBuild.py -t "${toolchain}"
 
+# sed also succeeds if the anchor line is missing, so check that the driver
+# was added. Otherwise, the release would silently lack VT-d support.
 RUN sed -i '/\[Components\]/a \  Silicon/Intel/IntelSiliconPkg/Feature/VTd/IntelVTdDxe/IntelVTdDxe.inf' \
-    /edk2/OvmfPkg/OvmfPkgX64.dsc
+    /edk2/OvmfPkg/OvmfPkgX64.dsc && \
+    grep -q IntelVTdDxe/IntelVTdDxe.inf /edk2/OvmfPkg/OvmfPkgX64.dsc
 
 # Place after AcpiTableDxe since VTdDxe depends on ACPI tables (DMAR)
 RUN sed -i '/INF  MdeModulePkg\/Universal\/Acpi\/AcpiTableDxe\/AcpiTableDxe.inf/a \  INF  Silicon/Intel/IntelSiliconPkg/Feature/VTd/IntelVTdDxe/IntelVTdDxe.inf' \
-    /edk2/OvmfPkg/OvmfPkgX64.fdf
+    /edk2/OvmfPkg/OvmfPkgX64.fdf && \
+    grep -q IntelVTdDxe/IntelVTdDxe.inf /edk2/OvmfPkg/OvmfPkgX64.fdf
 
 # Build options.
 ENV common_build_opt="BLD_*_NETWORK_HTTP_ENABLE=1 BLD_*_NETWORK_TLS_ENABLE=1"
