@@ -4,6 +4,8 @@ RUN apt-get update && apt-get install -y \
     g++ \
     gcc \
     gcc-aarch64-linux-gnu \
+    gcc-loongarch64-linux-gnu \
+    gcc-riscv64-linux-gnu \
     git \
     make \
     mono-complete \
@@ -22,17 +24,6 @@ RUN rustup install 1.96
 RUN wget -q https://github.com/sagiegurari/cargo-make/releases/download/0.37.24/cargo-make-v0.37.24-x86_64-unknown-linux-gnu.zip
 RUN echo "92a663fe3eeae741c17788202937f2e2f3f7effa2669f733f4d6a1659954288b  cargo-make-v0.37.24-x86_64-unknown-linux-gnu.zip" | sha256sum --check
 RUN unzip -j cargo-make-v0.37.24-x86_64-unknown-linux-gnu.zip '*/cargo-make' -d /usr/local/bin
-
-# Use the 2023.09.13 nightly GCC 5 toolchain for RISCV64.
-RUN wget -q -O gcc-riscv.tar.xz https://github.com/riscv-collab/riscv-gnu-toolchain/releases/download/2025.09.28/riscv64-elf-ubuntu-22.04-gcc-nightly-2025.09.28-nightly.tar.xz
-RUN echo "0ecaa2a242d39c84e5f0aef33a771a93e5b89c4833b5ff87d5604008f34a068b gcc-riscv.tar.xz" | sha256sum --check
-RUN tar -C /opt -xf gcc-riscv.tar.xz
-
-# Use the LoongArch64 cross toolchain for building LoongArch64 code. 
-RUN wget https://github.com/loongson/build-tools/releases/download/2025.08.08/x86_64-cross-tools-loongarch64-binutils_2.45-gcc_15.1.0.tar.xz
-RUN echo "f1628eda43d679ab9afd98cec33789545c85691984804ca992cadd125ed112c6  x86_64-cross-tools-loongarch64-binutils_2.45-gcc_15.1.0.tar.xz" | sha256sum --check
-RUN mkdir /opt/loongarch64_cross-toolchain/
-RUN tar -vxf x86_64-cross-tools-loongarch64-binutils_2.45-gcc_15.1.0.tar.xz -C /opt/loongarch64_cross-toolchain/
 
 # Use git rather than a release tarball, since the tarball is missing
 # submodules.
@@ -83,7 +74,7 @@ ENV stuart_opts="-c ArmVirtPkg/PlatformCI/QemuBuild.py -a AARCH64 Target=${build
 RUN . venv/bin/activate && stuart_setup ${stuart_opts} && stuart_update ${stuart_opts} && stuart_build ${stuart_opts}
 
 # Build RiscV.
-ENV GCC_RISCV64_PREFIX="/opt/riscv/bin/riscv64-unknown-elf-"
+ENV GCC_RISCV64_PREFIX="/usr/bin/riscv64-linux-gnu-"
 ENV build_target=RELEASE
 ENV stuart_opts="-c OvmfPkg/PlatformCI/QemuBuild.py -a RISCV64 Target=${build_target} TOOL_CHAIN_TAG=${toolchain} ${common_build_opt}"
 RUN . venv/bin/activate && stuart_setup ${stuart_opts} && stuart_update ${stuart_opts} && stuart_build ${stuart_opts}
@@ -94,7 +85,7 @@ ENV stuart_opts="-c OvmfPkg/PlatformCI/PlatformBuild.py -a X64 Target=${build_ta
 RUN . venv/bin/activate && stuart_setup ${stuart_opts} && stuart_update ${stuart_opts} && stuart_build ${stuart_opts}
 
 # Build LoongArch64.
-ENV GCC_LOONGARCH64_PREFIX="/opt/loongarch64_cross-toolchain/cross-tools/bin/loongarch64-unknown-linux-gnu-"
+ENV GCC_LOONGARCH64_PREFIX="/usr/bin/loongarch64-linux-gnu-"
 ENV build_target=RELEASE
 ENV stuart_opts="-c OvmfPkg/PlatformCI/QemuBuild.py -a LOONGARCH64 Target=${build_target} TOOL_CHAIN_TAG=${toolchain} ${common_build_opt}"
 RUN . venv/bin/activate && stuart_setup ${stuart_opts} && stuart_update ${stuart_opts} && stuart_build ${stuart_opts}
